@@ -1,0 +1,146 @@
+<div class="chat-container">
+  <!-- ===== HEADER ===== -->
+  <header class="chat-header" role="banner">
+    <div class="chat-header-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.48 2 2 6.48 2 12c0 1.54.36 3 1 4.33L2 22l5.67-1c1.33.64 2.79 1 4.33 1 5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.33 0-2.61-.31-3.77-.89l-.44-.22-3.1 1.11 1.11-3.1-.22-.44C5.31 14.61 5 13.33 5 12c0-3.86 3.14-7 7-7s7 3.14 7 7-3.14 7-7 7z"/>
+        <circle cx="8.5" cy="12" r="1.5"/>
+        <circle cx="12" cy="12" r="1.5"/>
+        <circle cx="15.5" cy="12" r="1.5"/>
+      </svg>
+    </div>
+    <div class="chat-header-info">
+      <h2>AI Assistant</h2>
+      <div class="chat-header-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Online</span>
+      </div>
+    </div>
+    <div class="chat-header-actions">
+      <button class="header-btn" title="Clear chat" aria-label="Clear chat history" (click)="clearChat()" [disabled]="messages.length === 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </button>
+      <button class="header-btn" title="Toggle dark mode" aria-label="Toggle dark mode" (click)="toggleTheme()">
+        <svg *ngIf="isDarkMode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg *ngIf="!isDarkMode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <button class="header-btn" title="Toggle sound" aria-label="Toggle sound effects" (click)="toggleSound()">
+        <svg *ngIf="soundEnabled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg *ngIf="!soundEnabled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== CHAT BODY ===== -->
+  <main class="chat-body" #scrollContainer role="log" aria-label="Chat messages">
+    
+    <!-- Welcome message (shown when no messages) -->
+    <div class="welcome-message" *ngIf="messages.length === 0">
+      <div class="welcome-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12c0 1.54.36 3 1 4.33L2 22l5.67-1c1.33.64 2.79 1 4.33 1 5.52 0 10-4.48 10-10S17.52 2 12 2z"/>
+        </svg>
+      </div>
+      <h3>Welcome to AI Chat</h3>
+      <p>Start a conversation with our AI assistant. Ask questions, get help with code, or just chat!</p>
+    </div>
+
+    <!-- Messages -->
+    <div
+      *ngFor="let msg of messages; let i = index"
+      class="message"
+      [ngClass]="{
+        'user-message': msg.sender === 'user',
+        'bot-message': msg.sender === 'bot'
+      }"
+      role="article"
+      [attr.aria-label]="msg.sender === 'user' ? 'Your message' : 'AI response'"
+    >
+      <!-- Avatar -->
+      <div class="message-avatar" aria-hidden="true">
+        <span *ngIf="msg.sender === 'user'">U</span>
+        <svg *ngIf="msg.sender === 'bot'" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12c0 1.54.36 3 1 4.33L2 22l5.67-1c1.33.64 2.79 1 4.33 1 5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.33 0-2.61-.31-3.77-.89l-.44-.22-3.1 1.11 1.11-3.1-.22-.44C5.31 14.61 5 13.33 5 12c0-3.86 3.14-7 7-7s7 3.14 7 7-3.14 7-7 7z"/>
+        </svg>
+      </div>
+
+      <!-- Message content -->
+      <div class="message-content">
+        <div class="message-header">
+          <span class="message-sender">{{ msg.sender === 'user' ? 'You' : 'AI Assistant' }}</span>
+          <span class="message-time">{{ msg.timestamp }}</span>
+        </div>
+        <div class="message-bubble" [innerHTML]="msg.text | markdown"></div>
+      </div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div *ngIf="loading" class="typing-indicator" aria-label="AI is typing">
+      <div class="message-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12c0 1.54.36 3 1 4.33L2 22l5.67-1c1.33.64 2.79 1 4.33 1 5.52 0 10-4.48 10-10S17.52 2 12 2z"/>
+        </svg>
+      </div>
+      <div class="typing-bubble">
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="chat-footer" role="contentinfo">
+    <div class="input-wrapper">
+      <input
+        type="text"
+        [(ngModel)]="newMessage"
+        placeholder="Type your message..."
+        (keyup.enter)="sendMessage()"
+        [disabled]="loading"
+        aria-label="Message input"
+        autocomplete="off"
+      />
+      <button
+        class="send-btn"
+        (click)="sendMessage()"
+        [disabled]="loading || !newMessage.trim()"
+        aria-label="Send message"
+        title="Send message"
+        [attr.aria-describedby]="!newMessage.trim() ? 'send-btn-help' : null"
+      >
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="footer-info">
+      AI Chat Assistant &middot; Powered by Artificial Intelligence
+    </div>
+    <div id="send-btn-help" class="sr-only">Type a message to enable sending</div>
+  </footer>
+</div>
